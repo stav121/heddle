@@ -1,0 +1,155 @@
+<script lang="ts">
+	import { onMount, onDestroy } from 'svelte';
+	import {
+		getHealth,
+		getWorkflows,
+		type Health,
+		type WorkflowStatus,
+		type WorkflowSummary
+	} from '$lib/api';
+
+	let health = $state<Health | null>(null);
+	let workflows = $state<WorkflowSummary[]>([]);
+	let error = $state<string | null>(null);
+	let loading = $state(true);
+	let lastUpdated = $state<Date | null>(null);
+
+	const REFRESH_MS = 10_000;
+	let timer: ReturnType<typeof setInterval> | undefined;
+
+	async function load() {
+		try {
+			const [h, w] = await Promise.all([getHealth(), getWorkflows()]);
+			health = h;
+			workflows = w;
+			error = null;
+			lastUpdated = new Date();
+		} catch (e) {
+			error = e instanceof Error ? e.message : String(e);
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(() => {
+		load();
+		timer = setInterval(load, REFRESH_MS);
+	});
+
+	onDestroy(() => clearInterval(timer));
+
+	// Tailwind classes per status pill.
+	const statusPill: Record<WorkflowStatus, string> = {
+		idle: 'bg-slate-700/60 text-slate-200 ring-slate-500/40',
+		running: 'bg-sky-500/15 text-sky-300 ring-sky-500/40',
+		paused: 'bg-amber-500/15 text-amber-300 ring-amber-500/40',
+		failed: 'bg-rose-500/15 text-rose-300 ring-rose-500/40'
+	};
+
+	function fmt(ts: string | null): string {
+		if (!ts) return '-';
+		const d = new Date(ts);
+		return Number.isNaN(d.getTime()) ? ts : d.toLocaleString();
+	}
+</script>
+
+<div class="min-h-full bg-slate-950 text-slate-100">
+	<header class="border-b border-slate-800/80">
+		<div class="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
+			<img src="/logo-alt.svg" alt="" width="36" height="36" />
+			<div class="flex-1">
+				<h1 class="text-lg font-semibold leading-tight">Heddle</h1>
+				<p class="text-xs text-slate-400">Workflow orchestrator</p>
+			</div>
+
+			{#if health}
+				<span
+					class="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/40"
+				>
+					<span class="size-1.5 rounded-full bg-emerald-400"></span>
+					healthy - v{health.version}
+				</span>
+			{:else if error}
+				<span
+					class="inline-flex items-center gap-2 rounded-full bg-rose-500/15 px-3 py-1 text-xs font-medium text-rose-300 ring-1 ring-rose-500/40"
+				>
+					<span class="size-1.5 rounded-full bg-rose-400"></span>
+					unreachable
+				</span>
+			{/if}
+		</div>
+	</header>
+
+	<main class="mx-auto max-w-5xl px-6 py-8">
+		<div class="mb-4 flex items-end justify-between">
+			<div>
+				<h2 class="text-base font-semibold">Workflows</h2>
+				<p class="text-xs text-slate-400">
+					{#if lastUpdated}
+						Updated {lastUpdated.toLocaleTimeString()}
+					{:else}
+						Loading...
+					{/if}
+				</p>
+			</div>
+			<button
+				class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+				onclick={load}
+				disabled={loading}
+			>
+				Refresh
+			</button>
+		</div>
+
+		{#if error && workflows.length === 0}
+			<div class="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+				Could not reach the API: {error}
+			</div>
+		{:else if loading && workflows.length === 0}
+			<div class="rounded-lg border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+				Loading workflows...
+			</div>
+		{:else if workflows.length === 0}
+			<div class="rounded-lg border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+				No workflows yet.
+			</div>
+		{:else}
+			<div class="overflow-hidden rounded-lg border border-slate-800">
+				<table class="w-full text-left text-sm">
+					<thead class="bg-slate-900/70 text-xs uppercase tracking-wide text-slate-400">
+						<tr>
+							<th class="px-4 py-3 font-medium">Name</th>
+							<th class="px-4 py-3 font-medium">Status</th>
+							<th class="px-4 py-3 font-medium">Schedule</th>
+							<th class="px-4 py-3 font-medium">Last run</th>
+							<th class="px-4 py-3 font-medium">Next run</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-800">
+						{#each workflows as wf (wf.id)}
+							<tr class="bg-slate-900/30 hover:bg-slate-900/60">
+								<td class="px-4 py-3 font-medium text-slate-100">{wf.name}</td>
+								<td class="px-4 py-3">
+									<span
+										class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 {statusPill[
+											wf.status
+										]}"
+									>
+										{wf.status}
+									</span>
+								</td>
+								<td class="px-4 py-3">
+									<code class="rounded bg-slate-800 px-1.5 py-0.5 text-xs text-slate-300">
+										{wf.schedule}
+									</code>
+								</td>
+								<td class="px-4 py-3 text-slate-300">{fmt(wf.last_run)}</td>
+								<td class="px-4 py-3 text-slate-300">{fmt(wf.next_run)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+	</main>
+</div>

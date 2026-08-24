@@ -9,4 +9,5 @@ repository.workspace = true
 description = "Core domain model, coordinator, scheduler glue, and extension traits for Heddle."
 
 [dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
 tasklet.workspace = true

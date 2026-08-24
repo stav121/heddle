@@ -6,6 +6,8 @@ target/
 .vscode/
 .internal_docs/
 ui/node_modules/
+ui/build/
+ui/.svelte-kit/
 *.sqlite
 *.sqlite3
 *.db

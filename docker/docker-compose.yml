@@ -9,6 +9,8 @@ services:
     volumes:
       - heddle-data:/data
     environment:
+      # Bind on all interfaces so the mapped port is reachable.
+      HEDDLE_ADDR: 0.0.0.0:8080
       # Where Heddle keeps its SQLite database and local state.
       HEDDLE_DATA_DIR: /data
     restart: unless-stopped

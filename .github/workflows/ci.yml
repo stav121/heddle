@@ -12,8 +12,8 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build-and-test:
-    name: Build and test
+  rust:
+    name: Rust (fmt, clippy, test)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,11 +30,72 @@ jobs:
       - name: Format check
         run: cargo fmt --all --check
 
+      # embed-ui is validated in the `embed` job, where the built UI exists.
       - name: Clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Test
-        run: cargo test --all --all-features
+        run: cargo test --all
 
       - name: Build release
         run: cargo build --release
+
+  ui:
+    name: UI (check, build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ui
+
+      - name: Type check
+        run: npm run check
+        working-directory: ui
+
+      - name: Build
+        run: npm run build
+        working-directory: ui
+
+      - name: Upload UI build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-build
+          path: ui/build
+
+  embed:
+    name: Single binary (embedded UI)
+    needs: ui
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Download UI build
+        uses: actions/download-artifact@v4
+        with:
+          name: ui-build
+          path: ui/build
+
+      - name: Clippy (embedded UI)
+        run: cargo clippy -p heddle-server --features embed-ui --all-targets -- -D warnings
+
+      - name: Build with embedded UI
+        run: cargo build --release -p heddle-server --features embed-ui
