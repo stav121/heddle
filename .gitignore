@@ -1,0 +1,71 @@
+# Heddle .gitignore
+# --- Rust ---
+/target/
+**/target/
+# Cargo.lock is committed: Heddle ships a binary, so we want reproducible builds.
+*.pdb
+
+# --- Node / SvelteKit (ui/) ---
+node_modules/
+ui/node_modules/
+ui/.svelte-kit/
+ui/build/
+ui/.vercel/
+ui/.output/
+dist/
+.pnpm-store/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Embedded UI build artifacts ---
+crates/heddle-server/assets/
+static/generated/
+
+# --- Database / local runtime state ---
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+/heddle.db*
+
+# --- Config with secrets / local overrides ---
+.env
+.env.*
+!.env.example
+config/local.toml
+heddle.local.toml
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Docker ---
+docker/.env
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- Editors / IDEs ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+*.swo
+*~
+
+# --- Coverage / profiling ---
+*.profraw
+coverage/
+tarpaulin-report.*
+cobertura.xml
+
+# --- Local-only, not part of the repo ---
+.internal_docs/
+.claude/

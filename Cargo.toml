@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/heddle-core",
+    "crates/heddle-store",
+    "crates/heddle-operators",
+    "crates/heddle-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+license = "Apache-2.0"
+authors = ["Stavros Grigoriou (https://github.com/stav121)"]
+repository = "https://github.com/stav121/heddle"
+
+[workspace.dependencies]
+tasklet = "0.5.0"
+heddle-core = { path = "crates/heddle-core" }
+heddle-store = { path = "crates/heddle-store" }
+heddle-operators = { path = "crates/heddle-operators" }

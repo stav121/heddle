@@ -1,0 +1,14 @@
+target/
+**/target/
+.git/
+.github/
+.idea/
+.vscode/
+.internal_docs/
+ui/node_modules/
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+data/
+*.log

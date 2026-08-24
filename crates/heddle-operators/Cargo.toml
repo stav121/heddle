@@ -1,0 +1,12 @@
+[package]
+name = "heddle-operators"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Built-in operators for Heddle: shell, http, sql."
+
+[dependencies]
+heddle-core.workspace = true

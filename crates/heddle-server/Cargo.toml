@@ -1,0 +1,18 @@
+[package]
+name = "heddle-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Heddle server binary: HTTP API, scheduler, embedded UI, and CLI."
+
+[[bin]]
+name = "heddle"
+path = "src/main.rs"
+
+[dependencies]
+heddle-core.workspace = true
+heddle-store.workspace = true
+heddle-operators.workspace = true

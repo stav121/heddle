@@ -1,0 +1,12 @@
+[package]
+name = "heddle-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Persistence layer for Heddle: Store trait implementations (SQLite default, Postgres optional)."
+
+[dependencies]
+heddle-core.workspace = true

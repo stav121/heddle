@@ -1,0 +1,17 @@
+services:
+  heddle:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: heddle:local
+    ports:
+      - "8080:8080"
+    volumes:
+      - heddle-data:/data
+    environment:
+      # Where Heddle keeps its SQLite database and local state.
+      HEDDLE_DATA_DIR: /data
+    restart: unless-stopped
+
+volumes:
+  heddle-data:

@@ -1,0 +1,12 @@
+[package]
+name = "heddle-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core domain model, coordinator, scheduler glue, and extension traits for Heddle."
+
+[dependencies]
+tasklet.workspace = true
