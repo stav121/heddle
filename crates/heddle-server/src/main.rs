@@ -27,7 +27,10 @@ fn run() {
     init_tracing();
 
     let runtime = tokio::runtime::Runtime::new().expect("failed to build the Tokio runtime");
-    runtime.block_on(http::serve());
+    if let Err(e) = runtime.block_on(http::serve()) {
+        tracing::error!("fatal: {e}");
+        std::process::exit(1);
+    }
 }
 
 /// Set up structured logging. Level is controlled by `RUST_LOG`, defaulting to

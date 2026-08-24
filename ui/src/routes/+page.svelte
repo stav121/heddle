@@ -3,6 +3,9 @@
 	import {
 		getHealth,
 		getWorkflows,
+		pauseWorkflow,
+		resumeWorkflow,
+		triggerWorkflow,
 		type Health,
 		type WorkflowStatus,
 		type WorkflowSummary
@@ -37,6 +40,23 @@
 	});
 
 	onDestroy(() => clearInterval(timer));
+
+	// Ids with an action in flight, so their buttons disable without blocking the row.
+	let busy = $state<Set<string>>(new Set());
+
+	async function act(action: (id: string) => Promise<void>, id: string) {
+		busy = new Set(busy).add(id);
+		try {
+			await action(id);
+			await load();
+		} catch (e) {
+			error = e instanceof Error ? e.message : String(e);
+		} finally {
+			const next = new Set(busy);
+			next.delete(id);
+			busy = next;
+		}
+	}
 
 	// Tailwind classes per status pill.
 	const statusPill: Record<WorkflowStatus, string> = {
@@ -123,6 +143,7 @@
 							<th class="px-4 py-3 font-medium">Schedule</th>
 							<th class="px-4 py-3 font-medium">Last run</th>
 							<th class="px-4 py-3 font-medium">Next run</th>
+							<th class="px-4 py-3 text-right font-medium">Actions</th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-slate-800">
@@ -145,6 +166,34 @@
 								</td>
 								<td class="px-4 py-3 text-slate-300">{fmt(wf.last_run)}</td>
 								<td class="px-4 py-3 text-slate-300">{fmt(wf.next_run)}</td>
+								<td class="px-4 py-3">
+									<div class="flex justify-end gap-2">
+										{#if wf.status === 'paused'}
+											<button
+												class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-slate-800 disabled:opacity-50"
+												onclick={() => act(resumeWorkflow, wf.id)}
+												disabled={busy.has(wf.id)}
+											>
+												Resume
+											</button>
+										{:else}
+											<button
+												class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-amber-300 hover:bg-slate-800 disabled:opacity-50"
+												onclick={() => act(pauseWorkflow, wf.id)}
+												disabled={busy.has(wf.id)}
+											>
+												Pause
+											</button>
+										{/if}
+										<button
+											class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-sky-300 hover:bg-slate-800 disabled:opacity-50"
+											onclick={() => act(triggerWorkflow, wf.id)}
+											disabled={busy.has(wf.id)}
+										>
+											Run
+										</button>
+									</div>
+								</td>
 							</tr>
 						{/each}
 					</tbody>

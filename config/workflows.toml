@@ -1,0 +1,38 @@
+# Heddle workflows.
+#
+# Schedules use tasklet's 7-field cron:
+#   sec  min  hour  day-of-month  month  day-of-week  year
+#
+# Each workflow runs its steps in order on that schedule. A step names an
+# operator (currently only `shell`) and its parameters.
+
+[[workflow]]
+name = "heartbeat"
+schedule = "*/10 * * * * * *"        # every 10 seconds
+description = "Prints a heartbeat line"
+
+  [[workflow.step]]
+  name = "echo"
+  operator = "shell"
+  command = "echo heddle heartbeat at $(date -u +%H:%M:%S)"
+
+[[workflow]]
+name = "disk-usage"
+schedule = "0 * * * * * *"            # every minute, at second 0
+description = "Reports disk usage of the working directory"
+
+  [[workflow.step]]
+  name = "du"
+  operator = "shell"
+  command = "du -sh ."
+
+[[workflow]]
+name = "nightly-report"
+schedule = "0 0 2 * * * *"            # 02:00 every day
+description = "A disabled example; starts paused"
+enabled = false
+
+  [[workflow.step]]
+  name = "report"
+  operator = "shell"
+  command = "echo generating nightly report"
