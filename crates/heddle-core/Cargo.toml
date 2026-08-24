@@ -9,5 +9,10 @@ repository.workspace = true
 description = "Core domain model, coordinator, scheduler glue, and extension traits for Heddle."
 
 [dependencies]
+async-trait = "0.1.92"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 serde = { version = "1.0.229", features = ["derive"] }
 tasklet.workspace = true
+thiserror = "2.0.20"
+toml = "1.1.4"
+tracing = "0.1.44"

@@ -32,3 +32,22 @@ export function getHealth(): Promise<Health> {
 export function getWorkflows(): Promise<WorkflowSummary[]> {
 	return getJson<WorkflowSummary[]>('/api/workflows');
 }
+
+async function postAction(path: string): Promise<void> {
+	const res = await fetch(path, { method: 'POST' });
+	if (!res.ok) {
+		throw new Error(`${path} responded ${res.status}`);
+	}
+}
+
+export function pauseWorkflow(id: string): Promise<void> {
+	return postAction(`/api/workflows/${encodeURIComponent(id)}/pause`);
+}
+
+export function resumeWorkflow(id: string): Promise<void> {
+	return postAction(`/api/workflows/${encodeURIComponent(id)}/resume`);
+}
+
+export function triggerWorkflow(id: string): Promise<void> {
+	return postAction(`/api/workflows/${encodeURIComponent(id)}/trigger`);
+}
