@@ -1,0 +1,15 @@
+# Server config for the SQLite ELT example. Run Heddle from this directory;
+# every path here is relative to it.
+
+[database]
+url = "sqlite://heddle.db?mode=rwc"
+
+[definitions]
+dir = "workflows"
+
+[pools]
+warehouse = 1                 # SQLite takes one writer at a time
+
+[connections.warehouse]
+kind = "sqlite"
+path = "warehouse.db"         # created on first use

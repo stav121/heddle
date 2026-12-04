@@ -1,0 +1,11 @@
+broken.yaml: failed
+syntax.toml: failed
+warned.yaml: ok (workflow warned, 1 node, manual)
+
+broken.yaml:5: node extract: error[unknown-operator]: unknown operator `shel`; `heddle operators` lists the registered ones
+broken.yaml:9: node load: error[unknown-node]: needs unknown node `extrct`
+broken.yaml:11: node load: error[not-ancestor]: `nodes.extract.rows`: node `extract` is not upstream of this node; add it to `needs`
+syntax.toml:3: error[syntax]: unclosed array table, expected `]`
+warned.yaml:6: node flaky: warning[retries-without-timeout]: the node retries but has no timeout, so a hung attempt is never retried
+
+3 file(s), 1 workflow(s) loaded, 4 error(s), 1 warning(s)

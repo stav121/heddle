@@ -1,0 +1,8 @@
+id: warned
+schedule: manual
+nodes:
+  - id: flaky
+    operator: shell
+    retries: 3
+    params:
+      command: curl -fsS https://example.invalid/health

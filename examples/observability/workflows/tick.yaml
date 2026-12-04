@@ -1,0 +1,10 @@
+# Runs every minute; each run adds to heddle_runs_total and
+# heddle_node_attempts_total.
+id: tick
+name: Tick
+schedule: {every: 1m}
+nodes:
+  - id: say
+    operator: shell
+    params:
+      command: echo "tick for ${ run.date }"

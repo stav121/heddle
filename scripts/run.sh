@@ -37,7 +37,7 @@ separate | dev)
 	echo ">> Starting API (heddle) and UI (Vite) - press Ctrl-C to stop both"
 	echo "   API: http://127.0.0.1:8420    UI: http://localhost:5173"
 
-	cargo run -p heddle-server -- run &
+	cargo run -p heddle-cli -- run &
 	API_PID=$!
 	(cd ui && npm run dev) &
 	UI_PID=$!
@@ -53,7 +53,7 @@ combined | embedded)
 	echo ">> Building UI..."
 	(cd ui && npm run build)
 	echo ">> Running single binary with embedded UI on http://127.0.0.1:8420"
-	exec cargo run -p heddle-server --features embed-ui -- run
+	exec cargo run -p heddle-cli --features embed-ui -- run
 	;;
 
 *)

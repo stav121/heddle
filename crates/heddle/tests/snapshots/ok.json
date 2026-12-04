@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "file": "hello.yaml",
+      "workflow": "hello",
+      "ok": true,
+      "nodes": 1,
+      "schedule": "every 10m"
+    },
+    {
+      "file": "nightly/cleanup.toml",
+      "workflow": "cleanup",
+      "ok": true,
+      "nodes": 3,
+      "schedule": "daily at 03:00 Europe/Athens"
+    }
+  ],
+  "diagnostics": [],
+  "summary": {
+    "files": 2,
+    "workflows": 2,
+    "errors": 0,
+    "warnings": 0
+  }
+}

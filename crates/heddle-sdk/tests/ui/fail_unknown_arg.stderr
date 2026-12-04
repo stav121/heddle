@@ -1,0 +1,5 @@
+error: unknown argument; expected `kind = "..."` or `shape = "..."`
+ --> tests/ui/fail_unknown_arg.rs:9:29
+  |
+9 | #[operator(kind = "ui.arg", retries = "3")]
+  |                             ^^^^^^^

@@ -1,0 +1,24 @@
+[package]
+name = "heddle-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The stock heddle binary: Heddle with every built-in operator and no workflows of its own."
+
+[[bin]]
+name = "heddle"
+path = "src/main.rs"
+# The library crate is also called `heddle`; documenting both would collide in
+# target/doc (cargo issue 6313). The binary has nothing public to document.
+doc = false
+
+[dependencies]
+heddle.workspace = true
+
+[features]
+# Bake the built SvelteKit UI (ui/build) into the binary. Off by default so
+# `cargo run` is a fast API-only dev loop; release and Docker builds turn it on.
+embed-ui = ["heddle/ui"]

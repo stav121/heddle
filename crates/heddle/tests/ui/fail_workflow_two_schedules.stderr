@@ -1,0 +1,7 @@
+error: set one of schedule, every, daily_at, hourly_at and manual
+ --> tests/ui/fail_workflow_two_schedules.rs:1:1
+  |
+1 | #[heddle::workflow(id = "daily", every = "10m", manual)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `heddle::workflow` (in Nightly builds, run with -Z macro-backtrace for more info)

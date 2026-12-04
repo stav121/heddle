@@ -1,0 +1,19 @@
+[package]
+name = "heddle-macros"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Procedural macros for Heddle: #[heddle::operator] and #[heddle::main]."
+
+[lib]
+proc-macro = true
+
+[dependencies]
+cron = "0.15"
+proc-macro-crate = "3"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }

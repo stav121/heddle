@@ -1,0 +1,161 @@
+{
+  "id": "daily_orders",
+  "name": "Daily orders",
+  "description": "Loads the shop's daily order export and builds daily revenue.",
+  "tags": [],
+  "schedule": {
+    "cron": "0 30 2 * * * *"
+  },
+  "timezone": "Europe/Athens",
+  "enabled": true,
+  "catchup": true,
+  "max_active_runs": 1,
+  "overlap": "skip",
+  "timeout": null,
+  "resume_policy": "retry_from_failed",
+  "params": {},
+  "nodes": [
+    {
+      "id": "fetch_orders",
+      "operator": "http.request",
+      "description": null,
+      "needs": [],
+      "conn": {
+        "default": "shop_api"
+      },
+      "pool": null,
+      "when": null,
+      "trigger_rule": "all_success",
+      "retry": {
+        "retries": 5,
+        "delay": "30s",
+        "backoff": "exponential",
+        "max_delay": null,
+        "jitter": "none"
+      },
+      "timeout": "15m",
+      "params": {
+        "expect_status": [
+          200
+        ],
+        "query": {
+          "date": "${ run.date }"
+        },
+        "save_to": "${ run.dir }/orders.csv",
+        "url": "/orders/export"
+      }
+    },
+    {
+      "id": "clear_day",
+      "operator": "sql.execute",
+      "description": null,
+      "needs": [],
+      "conn": {
+        "default": "warehouse"
+      },
+      "pool": "warehouse",
+      "when": null,
+      "trigger_rule": "all_success",
+      "retry": {
+        "retries": 2,
+        "delay": "30s",
+        "backoff": "exponential",
+        "max_delay": null,
+        "jitter": "none"
+      },
+      "timeout": "15m",
+      "params": {
+        "bind": {
+          "day": "${ run.date }"
+        },
+        "sql": "delete from raw.orders where order_date = :day::date"
+      }
+    },
+    {
+      "id": "load_raw",
+      "operator": "sql.load",
+      "description": null,
+      "needs": [
+        "fetch_orders",
+        "clear_day"
+      ],
+      "conn": {
+        "default": "warehouse"
+      },
+      "pool": "warehouse",
+      "when": null,
+      "trigger_rule": "all_success",
+      "retry": {
+        "retries": 2,
+        "delay": "30s",
+        "backoff": "exponential",
+        "max_delay": null,
+        "jitter": "none"
+      },
+      "timeout": "15m",
+      "params": {
+        "file": "${ nodes.fetch_orders.file }",
+        "format": "csv",
+        "header": true,
+        "mode": "append",
+        "table": "raw.orders"
+      }
+    },
+    {
+      "id": "build_daily",
+      "operator": "sql.execute",
+      "description": null,
+      "needs": [
+        "load_raw"
+      ],
+      "conn": {
+        "default": "warehouse"
+      },
+      "pool": "warehouse",
+      "when": null,
+      "trigger_rule": "all_success",
+      "retry": {
+        "retries": 2,
+        "delay": "30s",
+        "backoff": "exponential",
+        "max_delay": null,
+        "jitter": "none"
+      },
+      "timeout": "15m",
+      "params": {
+        "bind": {
+          "day": "${ run.date }"
+        },
+        "sql": "insert into mart.daily_revenue (day, orders, revenue)\nselect order_date, count(*), coalesce(sum(total), 0)\nfrom raw.orders\nwhere order_date = :day::date\ngroup by order_date\non conflict (day) do update\n  set orders = excluded.orders, revenue = excluded.revenue\n"
+      }
+    },
+    {
+      "id": "notify",
+      "operator": "http.request",
+      "description": null,
+      "needs": [
+        "build_daily"
+      ],
+      "conn": {
+        "default": "alerts"
+      },
+      "pool": null,
+      "when": null,
+      "trigger_rule": "all_success",
+      "retry": {
+        "retries": 0,
+        "delay": "30s",
+        "backoff": "exponential",
+        "max_delay": null,
+        "jitter": "none"
+      },
+      "timeout": "15m",
+      "params": {
+        "json": {
+          "text": "daily_orders ${ run.date }: loaded ${ nodes.load_raw.rows_loaded } rows"
+        },
+        "method": "POST"
+      }
+    }
+  ]
+}

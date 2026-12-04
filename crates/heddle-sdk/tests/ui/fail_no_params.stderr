@@ -1,0 +1,5 @@
+error: an operator function needs a params argument; use an empty struct if it takes none
+  --> tests/ui/fail_no_params.rs:10:15
+   |
+10 | async fn none(ctx: &NodeRun) -> Result<(), OperatorError> {
+   |               ^^^

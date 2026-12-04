@@ -1,0 +1,5 @@
+error: an operator function cannot be generic
+  --> tests/ui/fail_generic.rs:10:17
+   |
+10 | async fn generic<T>(p: Params) -> Result<(), OperatorError> {
+   |                 ^

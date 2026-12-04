@@ -6,7 +6,19 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Persistence layer for Heddle: Store trait implementations (SQLite default, Postgres optional)."
+description = "Persistence for Heddle: the SQLite Store (Postgres later)."
 
 [dependencies]
+async-trait = "0.1.92"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
 heddle-core.workspace = true
+serde_json = "1.0.151"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros"] }
+thiserror = "2.0.20"
+tracing = "0.1.44"
+
+[dev-dependencies]
+serde_json = "1.0.151"
+heddle-core = { workspace = true, features = ["conformance"] }
+tempfile = "3"
+tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "time"] }

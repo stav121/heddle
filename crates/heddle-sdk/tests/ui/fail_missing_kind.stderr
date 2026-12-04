@@ -1,0 +1,7 @@
+error: missing `kind`: write #[operator(kind = "namespace.verb")]
+ --> tests/ui/fail_missing_kind.rs:9:1
+  |
+9 | #[operator]
+  | ^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `operator` (in Nightly builds, run with -Z macro-backtrace for more info)

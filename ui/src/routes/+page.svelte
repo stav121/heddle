@@ -1,18 +1,23 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import {
+		cancelRun,
 		getHealth,
+		getRuns,
 		getWorkflows,
 		pauseWorkflow,
 		resumeWorkflow,
 		triggerWorkflow,
+		type DagRun,
 		type Health,
+		type RunState,
 		type WorkflowStatus,
 		type WorkflowSummary
 	} from '$lib/api';
 
 	let health = $state<Health | null>(null);
 	let workflows = $state<WorkflowSummary[]>([]);
+	let runs = $state<DagRun[]>([]);
 	let error = $state<string | null>(null);
 	let loading = $state(true);
 	let lastUpdated = $state<Date | null>(null);
@@ -22,9 +27,10 @@
 
 	async function load() {
 		try {
-			const [h, w] = await Promise.all([getHealth(), getWorkflows()]);
+			const [h, w, r] = await Promise.all([getHealth(), getWorkflows(), getRuns()]);
 			health = h;
 			workflows = w;
+			runs = r;
 			error = null;
 			lastUpdated = new Date();
 		} catch (e) {
@@ -65,6 +71,23 @@
 		paused: 'bg-amber-500/15 text-amber-300 ring-amber-500/40',
 		failed: 'bg-rose-500/15 text-rose-300 ring-rose-500/40'
 	};
+
+	const runPill: Record<RunState, string> = {
+		queued: 'bg-slate-700/60 text-slate-200 ring-slate-500/40',
+		running: 'bg-sky-500/15 text-sky-300 ring-sky-500/40',
+		success: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40',
+		failed: 'bg-rose-500/15 text-rose-300 ring-rose-500/40',
+		cancelled: 'bg-amber-500/15 text-amber-300 ring-amber-500/40',
+		interrupted: 'bg-amber-500/15 text-amber-300 ring-amber-500/40'
+	};
+
+	// How long a run took, or has been going.
+	function took(run: DagRun): string {
+		if (!run.started_at) return '-';
+		const end = run.finished_at ? new Date(run.finished_at) : new Date();
+		const secs = (end.getTime() - new Date(run.started_at).getTime()) / 1000;
+		return secs < 60 ? `${secs.toFixed(1)}s` : `${Math.floor(secs / 60)}m ${Math.round(secs % 60)}s`;
+	}
 
 	function fmt(ts: string | null): string {
 		if (!ts) return '-';
@@ -192,6 +215,62 @@
 										>
 											Run
 										</button>
+									</div>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
+
+		<div class="mb-4 mt-10">
+			<h2 class="text-base font-semibold">Recent runs</h2>
+		</div>
+		{#if runs.length === 0}
+			<div class="rounded-lg border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
+				No runs yet.
+			</div>
+		{:else}
+			<div class="overflow-hidden rounded-lg border border-slate-800">
+				<table class="w-full text-left text-sm">
+					<thead class="bg-slate-900/70 text-xs uppercase tracking-wide text-slate-400">
+						<tr>
+							<th class="px-4 py-3 font-medium">Workflow</th>
+							<th class="px-4 py-3 font-medium">State</th>
+							<th class="px-4 py-3 font-medium">Trigger</th>
+							<th class="px-4 py-3 font-medium">Started</th>
+							<th class="px-4 py-3 font-medium">Took</th>
+							<th class="px-4 py-3 text-right font-medium">Actions</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-slate-800">
+						{#each runs as run (run.id)}
+							<tr class="bg-slate-900/30 hover:bg-slate-900/60" title={run.error ?? run.id}>
+								<td class="px-4 py-3 font-medium text-slate-100">{run.workflow_id}</td>
+								<td class="px-4 py-3">
+									<span
+										class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 {runPill[
+											run.state
+										]}"
+									>
+										{run.state}
+									</span>
+								</td>
+								<td class="px-4 py-3 text-slate-300">{run.trigger}</td>
+								<td class="px-4 py-3 text-slate-300">{fmt(run.started_at)}</td>
+								<td class="px-4 py-3 text-slate-300">{took(run)}</td>
+								<td class="px-4 py-3">
+									<div class="flex justify-end">
+										{#if run.state === 'running' || run.state === 'queued'}
+											<button
+												class="rounded-md border border-slate-700 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-slate-800 disabled:opacity-50"
+												onclick={() => act(cancelRun, run.id)}
+												disabled={busy.has(run.id)}
+											>
+												Cancel
+											</button>
+										{/if}
 									</div>
 								</td>
 							</tr>

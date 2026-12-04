@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "file": "broken.yaml",
+      "workflow": "broken",
+      "ok": false,
+      "nodes": null,
+      "schedule": null
+    },
+    {
+      "file": "syntax.toml",
+      "workflow": null,
+      "ok": false,
+      "nodes": null,
+      "schedule": null
+    },
+    {
+      "file": "warned.yaml",
+      "workflow": "warned",
+      "ok": true,
+      "nodes": 1,
+      "schedule": "manual"
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "error",
+      "rule": "unknown-operator",
+      "file": "broken.yaml",
+      "line": 5,
+      "workflow": "broken",
+      "node": "extract",
+      "message": "unknown operator `shel`; `heddle operators` lists the registered ones"
+    },
+    {
+      "severity": "error",
+      "rule": "unknown-node",
+      "file": "broken.yaml",
+      "line": 9,
+      "workflow": "broken",
+      "node": "load",
+      "message": "needs unknown node `extrct`"
+    },
+    {
+      "severity": "error",
+      "rule": "not-ancestor",
+      "file": "broken.yaml",
+      "line": 11,
+      "workflow": "broken",
+      "node": "load",
+      "message": "`nodes.extract.rows`: node `extract` is not upstream of this node; add it to `needs`"
+    },
+    {
+      "severity": "error",
+      "rule": "syntax",
+      "file": "syntax.toml",
+      "line": 3,
+      "workflow": null,
+      "node": null,
+      "message": "unclosed array table, expected `]`"
+    },
+    {
+      "severity": "warning",
+      "rule": "retries-without-timeout",
+      "file": "warned.yaml",
+      "line": 6,
+      "workflow": "warned",
+      "node": "flaky",
+      "message": "the node retries but has no timeout, so a hung attempt is never retried"
+    }
+  ],
+  "summary": {
+    "files": 3,
+    "workflows": 1,
+    "errors": 4,
+    "warnings": 1
+  }
+}

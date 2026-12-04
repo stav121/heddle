@@ -1,0 +1,57 @@
+# A TOML workflow with dependencies, a branch and a trigger rule.
+#
+# `measure` and `list_big` run in parallel; `choose` picks the clean-up path
+# from a parameter; `report` runs whatever happened before it.
+id = "disk_report"
+name = "Disk report"
+schedule = { daily_at = "06:00" }
+timezone = "Europe/Athens"
+
+[params]
+clean = false
+
+[defaults]
+retries = 1
+retry_delay = "10s"
+timeout = "2m"
+
+[[nodes]]
+id = "measure"
+operator = "shell"
+  [nodes.params]
+  command = "df -h ."
+
+[[nodes]]
+id = "list_big"
+operator = "shell"
+  [nodes.params]
+  command = "du -sh ./* 2>/dev/null | sort -h | tail -5"
+
+[[nodes]]
+id = "choose"
+operator = "branch"
+needs = ["measure", "list_big"]
+  [nodes.params]
+  select = '${ if params.clean { "clean" } else { "skip_clean" } }'
+
+[[nodes]]
+id = "clean"
+operator = "shell"
+needs = ["choose"]
+  [nodes.params]
+  command = "find . -name '*.tmp' -mtime +7 -print -delete"
+
+[[nodes]]
+id = "skip_clean"
+operator = "shell"
+needs = ["choose"]
+  [nodes.params]
+  command = "echo 'clean-up not requested'"
+
+[[nodes]]
+id = "report"
+operator = "shell"
+needs = ["clean", "skip_clean"]
+trigger_rule = "all_done"
+  [nodes.params]
+  command = "echo 'disk report for ${ run.date } done'"

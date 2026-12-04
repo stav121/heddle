@@ -1,0 +1,17 @@
+[package]
+name = "example-observability"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "A Heddle program that exports Heddle's metrics to Prometheus and logs with node fields."
+
+[dependencies]
+heddle = { workspace = true, features = ["metrics"] }
+metrics-exporter-prometheus = { version = "0.19", default-features = false, features = ["http-listener"] }
+
+[dev-dependencies]
+metrics = "0.25"
+tempfile = "3"
+tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread"] }

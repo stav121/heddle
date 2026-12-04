@@ -1,0 +1,16 @@
+# The smallest useful workflow: one shell node, every minute.
+#
+#   heddle validate examples/workflows
+#
+# The node's command uses expressions, evaluated when the node starts.
+id: hello
+name: Hello
+description: Prints a line every minute.
+schedule: {every: 1m}
+
+nodes:
+  - id: greet
+    operator: shell
+    timeout: 10s
+    params:
+      command: echo "hello from ${ run.workflow } for ${ run.date }"

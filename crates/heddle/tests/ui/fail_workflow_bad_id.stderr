@@ -1,0 +1,5 @@
+error: workflow id `Daily Orders` must match [a-z][a-z0-9_.-]{0,63}
+ --> tests/ui/fail_workflow_bad_id.rs:1:25
+  |
+1 | #[heddle::workflow(id = "Daily Orders")]
+  |                         ^^^^^^^^^^^^^^

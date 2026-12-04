@@ -1,0 +1,5 @@
+error: an operator function takes exactly one params argument (plus an optional `&NodeRun`); put every parameter in the params struct
+  --> tests/ui/fail_two_params.rs:10:28
+   |
+10 | async fn two(a: Params, b: Params) -> Result<(), OperatorError> {
+   |                            ^^^^^^

@@ -6,12 +6,24 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Built-in operators for Heddle: shell, http, sql."
+description = "Built-in operators for Heddle: shell, branch, http.request and the sql.* operators."
 
 [dependencies]
 async-trait = "0.1.92"
-heddle-core.workspace = true
+csv = "1.4"
+futures-util = { version = "0.3.31", default-features = false, features = ["std"] }
+heddle-sdk.workspace = true
+# rustls without a bundled provider: the ring provider is installed once, so
+# no C toolchain (aws-lc) is needed to build Heddle.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "json", "query", "stream", "http2", "charset"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+schemars = "1"
 serde = { version = "1.0.229", features = ["derive"] }
-tokio = { version = "1.53.1", features = ["process", "io-util", "rt", "macros"] }
-toml = "1.1.4"
-tracing = "0.1.44"
+serde_json = "1.0.151"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "sqlite", "json", "chrono", "uuid", "rust_decimal", "tls-rustls-ring-webpki"] }
+tokio = { version = "1.53.1", features = ["process", "io-util", "rt", "macros", "fs", "sync"] }
+
+[dev-dependencies]
+axum = "0.8"
+tempfile = "3"
+tokio = { version = "1.53.1", features = ["process", "io-util", "rt", "rt-multi-thread", "macros", "time", "net"] }

@@ -1,0 +1,7 @@
+id: hello
+schedule: {every: 10m}
+nodes:
+  - id: greet
+    operator: shell
+    params:
+      command: echo "hello at ${ run.logical_date }"

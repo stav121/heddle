@@ -1,0 +1,5 @@
+error: `every day` is not a 7-field cron expression (sec min hour day month weekday year): The 'Seconds' field does not support using names. 'every' specified.
+ --> tests/ui/fail_workflow_bad_cron.rs:1:45
+  |
+1 | #[heddle::workflow(id = "daily", schedule = "every day")]
+  |                                             ^^^^^^^^^^^

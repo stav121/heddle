@@ -1,0 +1,22 @@
+# Counts the words in the project README with the example's own operator,
+# then runs a built-in one. Run from examples/custom-operator:
+#
+#   cargo run -p example-custom-operator -- run
+#   curl -X POST -H 'X-Heddle-Request: 1' localhost:8420/api/workflows/count_readme/trigger
+id: count_readme
+name: Count the README
+description: Counts the words in the project README.
+schedule: {daily_at: "09:00"}
+
+nodes:
+  - id: count
+    operator: example.word_count   # defined in src/main.rs with #[heddle::operator]
+    params:
+      path: ../../README.md
+      min_words: 100
+
+  - id: done
+    operator: shell
+    needs: [count]
+    params:
+      command: echo counted

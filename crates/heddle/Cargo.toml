@@ -1,0 +1,44 @@
+[package]
+name = "heddle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Heddle as a library: serve(), the CLI, the operator SDK and macros in one dependency."
+
+[dependencies]
+tempfile = "3"
+chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
+heddle-core.workspace = true
+heddle-macros.workspace = true
+heddle-operators = { workspace = true, optional = true }
+heddle-sdk.workspace = true
+heddle-server.workspace = true
+heddle-store.workspace = true
+tasklet = { workspace = true, features = ["macros"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "signal"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[features]
+default = ["builtins"]
+# The built-in operators (shell; http and sql later).
+builtins = ["dep:heddle-operators"]
+# Heddle's own metrics (heddle_*) through the `metrics` facade. Install a
+# recorder, such as a Prometheus exporter, before `serve()`.
+metrics = ["heddle-core/metrics"]
+# Bake the built SvelteKit UI (ui/build) into the binary.
+ui = ["heddle-server/embed-ui"]
+
+[dev-dependencies]
+chrono = "0.4.45"
+chrono-tz = "0.10"
+trybuild = "1.0.115"
+tempfile = "3"
+heddle-core.workspace = true
+schemars = "1"
+tokio = { version = "1.53.1", features = ["macros", "rt"] }

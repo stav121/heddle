@@ -6,25 +6,25 @@ rust-version.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Heddle server binary: HTTP API, scheduler, embedded UI, and CLI."
-
-[[bin]]
-name = "heddle"
-path = "src/main.rs"
+description = "Heddle's HTTP server: the API, the embedded dashboard, and the scheduler lifecycle."
 
 [dependencies]
+chrono = { version = "0.4.45", default-features = false, features = ["clock", "serde"] }
 heddle-core.workspace = true
+heddle-sdk.workspace = true
 heddle-store.workspace = true
-heddle-operators.workspace = true
 tokio = { version = "1.53.1", features = ["rt-multi-thread", "macros", "signal"] }
 axum = "0.8.9"
-tower-http = { version = "0.7.0", features = ["cors", "trace"] }
+tower-http = { version = "0.7.0", features = ["trace"] }
 serde_json = "1.0.151"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive", "rc"] }
+notify = "9"
+thiserror = "2.0.20"
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 rust-embed = { version = "8.12.0", features = ["interpolate-folder-path"], optional = true }
 mime_guess = { version = "2.0.5", optional = true }
+chrono-tz = "0.10"
+tempfile = "3"
 
 [features]
 # Bake the built SvelteKit UI (ui/build) into the binary for single-file
@@ -33,6 +33,14 @@ mime_guess = { version = "2.0.5", optional = true }
 embed-ui = ["dep:rust-embed", "dep:mime_guess"]
 
 [dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
+metrics-util = { version = "0.21", default-features = false, features = ["debugging"] }
+metrics = "0.25"
+heddle-core = { workspace = true, features = ["metrics"] }
+tasklet = { workspace = true, features = ["macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
+heddle-operators.workspace = true
+tokio = { version = "1.53.1", features = ["io-util", "net", "time"] }
 http-body-util = "0.1.5"
 toml = "1.1.4"
 tower = { version = "0.5.3", features = ["util"] }

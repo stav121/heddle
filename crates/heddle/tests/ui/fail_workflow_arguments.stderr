@@ -1,0 +1,5 @@
+error: #[heddle::workflow] goes on a plain `fn name() -> Dag` with no arguments
+ --> tests/ui/fail_workflow_arguments.rs:2:1
+  |
+2 | fn daily(n: u32) -> heddle::Dag {
+  | ^^

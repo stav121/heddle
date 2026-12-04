@@ -1,0 +1,12 @@
+id: broken
+schedule: manual
+nodes:
+  - id: extract
+    operator: shel
+    params:
+      command: echo
+  - id: load
+    needs: [extrct]
+    operator: shell
+    params:
+      command: "echo ${ nodes.extract.rows }"

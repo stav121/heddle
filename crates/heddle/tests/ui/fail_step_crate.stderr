@@ -1,0 +1,5 @@
+error: #[heddle::step] sets `crate` itself; use #[tasklet::step] to choose another path
+ --> tests/ui/fail_step_crate.rs:1:16
+  |
+1 | #[heddle::step(crate = "::tasklet")]
+  |                ^^^^^

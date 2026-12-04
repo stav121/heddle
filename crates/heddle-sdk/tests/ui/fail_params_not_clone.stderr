@@ -1,0 +1,11 @@
+error[E0277]: the trait bound `NotClone: Clone` is not satisfied
+ --> tests/ui/fail_params_not_clone.rs:9:23
+  |
+9 | async fn not_clone(p: NotClone) -> Result<(), OperatorError> {
+  |                       ^^^^^^^^ the trait `Clone` is not implemented for `NotClone`
+  |
+help: consider annotating `NotClone` with `#[derive(Clone)]`
+  |
+4 + #[derive(Clone)]
+5 | struct NotClone {
+  |
