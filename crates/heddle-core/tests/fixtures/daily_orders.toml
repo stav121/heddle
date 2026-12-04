@@ -1,0 +1,74 @@
+# The TARGET_USAGE.md workflow, written in TOML. It must compile to exactly the
+# same model as daily_orders.yaml.
+id = "daily_orders"
+name = "Daily orders"
+description = "Loads the shop's daily order export and builds daily revenue."
+schedule = "0 30 2 * * * *"
+timezone = "Europe/Athens"
+catchup = true
+
+[defaults]
+retries = 2
+retry_delay = "30s"
+timeout = "15m"
+
+[[nodes]]
+id = "fetch_orders"
+operator = "http.request"
+conn = "shop_api"
+retries = 5
+  [nodes.params]
+  url = "/orders/export"
+  query = { date = "${ run.date }" }
+  save_to = "${ run.dir }/orders.csv"
+  expect_status = [200]
+
+[[nodes]]
+id = "clear_day"
+operator = "sql.execute"
+conn = "warehouse"
+pool = "warehouse"
+  [nodes.params]
+  sql = "delete from raw.orders where order_date = :day::date"
+  bind = { day = "${ run.date }" }
+
+[[nodes]]
+id = "load_raw"
+operator = "sql.load"
+needs = ["fetch_orders", "clear_day"]
+conn = "warehouse"
+pool = "warehouse"
+  [nodes.params]
+  file = "${ nodes.fetch_orders.file }"
+  format = "csv"
+  header = true
+  table = "raw.orders"
+  mode = "append"
+
+[[nodes]]
+id = "build_daily"
+operator = "sql.execute"
+needs = ["load_raw"]
+conn = "warehouse"
+pool = "warehouse"
+  [nodes.params]
+  sql = """
+insert into mart.daily_revenue (day, orders, revenue)
+select order_date, count(*), coalesce(sum(total), 0)
+from raw.orders
+where order_date = :day::date
+group by order_date
+on conflict (day) do update
+  set orders = excluded.orders, revenue = excluded.revenue
+"""
+  bind = { day = "${ run.date }" }
+
+[[nodes]]
+id = "notify"
+operator = "http.request"
+needs = ["build_daily"]
+conn = "alerts"
+retries = 0
+  [nodes.params]
+  method = "POST"
+  json = { text = "daily_orders ${ run.date }: loaded ${ nodes.load_raw.rows_loaded } rows" }

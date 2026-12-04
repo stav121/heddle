@@ -1,0 +1,5 @@
+error: the params argument cannot be `&mut`; take it by value or by `&`
+  --> tests/ui/fail_mut_params.rs:10:20
+   |
+10 | async fn mutate(p: &mut Params) -> Result<(), OperatorError> {
+   |                    ^

@@ -1,0 +1,24 @@
+id = "cleanup"
+schedule = { daily_at = "03:00" }
+timezone = "Europe/Athens"
+
+[[nodes]]
+id = "check"
+operator = "shell"
+  [nodes.params]
+  command = "test -d /tmp"
+
+[[nodes]]
+id = "choose"
+operator = "branch"
+needs = ["check"]
+  [nodes.params]
+  select = "sweep"
+
+[[nodes]]
+id = "sweep"
+operator = "shell"
+needs = ["choose"]
+timeout = "5m"
+  [nodes.params]
+  command = "find /tmp -name '*.heddle-tmp' -mtime +7 -delete"

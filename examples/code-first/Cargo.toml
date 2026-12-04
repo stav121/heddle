@@ -1,0 +1,23 @@
+[package]
+name = "example-code-first"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "The TARGET_USAGE pipeline as a code-first Heddle workflow, on SQLite."
+
+# Heddle is the only Heddle-related dependency: the step and workflow macros
+# reach tasklet through it.
+[dependencies]
+heddle.workspace = true
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
+tokio = { version = "1.53.1", features = ["fs"] }
+tracing = "0.1.44"
+serde_json = "1.0.151"
+
+[dev-dependencies]
+tempfile = "3"
+chrono = "0.4.45"
+chrono-tz = "0.10"
+tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread"] }

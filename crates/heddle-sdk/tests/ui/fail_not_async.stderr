@@ -1,0 +1,5 @@
+error: an operator function must be `async fn`
+  --> tests/ui/fail_not_async.rs:10:1
+   |
+10 | fn sync_fn(p: Params) -> Result<(), OperatorError> {
+   | ^^

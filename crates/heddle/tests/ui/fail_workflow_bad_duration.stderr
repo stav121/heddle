@@ -1,0 +1,5 @@
+error: `ten minutes` is not a duration; write 10s, 5m, 2h, 1d or a number of seconds
+ --> tests/ui/fail_workflow_bad_duration.rs:1:42
+  |
+1 | #[heddle::workflow(id = "daily", every = "ten minutes")]
+  |                                          ^^^^^^^^^^^^^

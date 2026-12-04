@@ -1,0 +1,28 @@
+error[E0277]: the trait bound `NoSchema: schemars::JsonSchema` is not satisfied
+ --> tests/ui/fail_params_not_schema.rs:9:23
+  |
+9 | async fn no_schema(p: NoSchema) -> Result<(), OperatorError> {
+  |                       ^^^^^^^^ unsatisfied trait bound
+  |
+help: the trait `schemars::JsonSchema` is not implemented for `NoSchema`
+ --> tests/ui/fail_params_not_schema.rs:4:1
+  |
+4 | struct NoSchema {
+  | ^^^^^^^^^^^^^^^
+  = help: the following other types implement trait `schemars::JsonSchema`:
+            &'a T
+            &'a mut T
+            ()
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+            (T0, T1, T2, T3, T4, T5)
+          and $N others
+note: required by a bound in `heddle_sdk::Operator::Params`
+ --> src/operator.rs
+  |
+  | pub trait Operator: Send + Sync + Sized + 'static {
+...
+  |     type Params: DeserializeOwned + schemars::JsonSchema + Send + 'static;
+  |                                     ^^^^^^^^^^^^^^^^^^^^ required by this bound in `Operator::Params`

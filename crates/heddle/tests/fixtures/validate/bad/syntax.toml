@@ -1,0 +1,4 @@
+id = "syntax"
+schedule = "manual"
+[[nodes]
+id = "a"

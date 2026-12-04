@@ -1,0 +1,5 @@
+error: unknown shape `source`; expected "action" or "branch"
+ --> tests/ui/fail_bad_shape.rs:9:39
+  |
+9 | #[operator(kind = "ui.shape", shape = "source")]
+  |                                       ^^^^^^^^

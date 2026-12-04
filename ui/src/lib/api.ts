@@ -15,6 +15,22 @@ export interface WorkflowSummary {
 	status: WorkflowStatus;
 	last_run: string | null;
 	next_run: string | null;
+	current_step: string | null;
+	last_error: string | null;
+}
+
+export type RunState = 'queued' | 'running' | 'success' | 'failed' | 'cancelled' | 'interrupted';
+
+export interface DagRun {
+	id: string;
+	workflow_id: string;
+	logical_date: string;
+	state: RunState;
+	trigger: string;
+	queued_at: string;
+	started_at: string | null;
+	finished_at: string | null;
+	error: string | null;
 }
 
 async function getJson<T>(path: string): Promise<T> {
@@ -34,7 +50,9 @@ export function getWorkflows(): Promise<WorkflowSummary[]> {
 }
 
 async function postAction(path: string): Promise<void> {
-	const res = await fetch(path, { method: 'POST' });
+	// The header marks the call as Heddle's own; the server refuses
+	// state-changing requests without it (cross-site request protection).
+	const res = await fetch(path, { method: 'POST', headers: { 'X-Heddle-Request': '1' } });
 	if (!res.ok) {
 		throw new Error(`${path} responded ${res.status}`);
 	}
@@ -50,4 +68,12 @@ export function resumeWorkflow(id: string): Promise<void> {
 
 export function triggerWorkflow(id: string): Promise<void> {
 	return postAction(`/api/workflows/${encodeURIComponent(id)}/trigger`);
+}
+
+export function getRuns(limit = 20): Promise<DagRun[]> {
+	return getJson<DagRun[]>(`/api/runs?limit=${limit}`);
+}
+
+export function cancelRun(id: string): Promise<void> {
+	return postAction(`/api/runs/${encodeURIComponent(id)}/cancel`);
 }

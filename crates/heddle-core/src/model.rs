@@ -34,4 +34,10 @@ pub struct WorkflowSummary {
     pub last_run: Option<String>,
     /// RFC 3339 timestamp of the next scheduled run, if scheduling is active.
     pub next_run: Option<String>,
+    /// Name of the step running right now, when `status` is `running`.
+    #[serde(default)]
+    pub current_step: Option<String>,
+    /// Error of the most recent run, when `status` is `failed`.
+    #[serde(default)]
+    pub last_error: Option<String>,
 }

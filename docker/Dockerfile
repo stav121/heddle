@@ -9,12 +9,12 @@ COPY ui/ ./
 RUN npm run build
 
 # --- Rust build: compile the release binary with the UI embedded ---
-FROM rust:1.90-bookworm AS builder
+FROM rust:1.94-bookworm AS builder
 WORKDIR /app
 COPY . .
 # Bring in the freshly built UI so rust-embed can bake it into the binary.
 COPY --from=ui /ui/build ./ui/build
-RUN cargo build --release -p heddle-server --features embed-ui
+RUN cargo build --release -p heddle-cli --features embed-ui
 
 # --- Runtime: minimal image with just the binary ---
 FROM debian:bookworm-slim AS runtime

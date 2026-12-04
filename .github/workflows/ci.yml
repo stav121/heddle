@@ -15,6 +15,24 @@ jobs:
   rust:
     name: Rust (fmt, clippy, test)
     runs-on: ubuntu-latest
+    # The sql.* operator tests run against this database; they skip when
+    # HEDDLE_TEST_POSTGRES_URL is unset, as on a laptop without Postgres.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: heddle
+          POSTGRES_PASSWORD: heddle
+          POSTGRES_DB: heddle_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U heddle"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      HEDDLE_TEST_POSTGRES_URL: postgres://heddle:heddle@localhost:5432/heddle_test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,9 +54,47 @@ jobs:
 
       - name: Test
         run: cargo test --all
+      - name: Validate example workflows
+        run: cargo run -p heddle-cli -- validate examples/workflows
+      - name: Validate the SQLite ELT example
+        working-directory: examples/sqlite-elt
+        run: cargo run -p heddle-cli -- validate
+      - name: Validate the custom-operator example
+        working-directory: examples/custom-operator
+        run: cargo run -p example-custom-operator -- validate
+      - name: Validate the code-first example
+        working-directory: examples/code-first
+        run: cargo run -p example-code-first -- validate
 
       - name: Build release
         run: cargo build --release
+
+  msrv:
+    name: Rust 1.94 (minimum supported version)
+    runs-on: ubuntu-latest
+    # Keep this in step with `rust-version` in Cargo.toml and the Dockerfile's
+    # base image. It is the highest rust-version among the locked
+    # dependencies that build on Linux and macOS (sqlx 0.9).
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.94
+        uses: dtolnay/rust-toolchain@1.94
+
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+
+      # embed-ui needs the built UI; it is covered by the `embed` job.
+      - name: Build
+        run: cargo build --workspace --features heddle/metrics
+
+      # The macro UI tests compare compiler messages written against current
+      # stable, which change between Rust versions; they run in the `rust` job.
+      - name: Test
+        env:
+          HEDDLE_SKIP_UI_TESTS: "1"
+        run: cargo test --workspace
 
   ui:
     name: UI (check, build)
@@ -95,7 +151,7 @@ jobs:
           path: ui/build
 
       - name: Clippy (embedded UI)
-        run: cargo clippy -p heddle-server --features embed-ui --all-targets -- -D warnings
+        run: cargo clippy -p heddle-cli -p heddle-server --features heddle-cli/embed-ui,heddle-server/embed-ui --all-targets -- -D warnings
 
       - name: Build with embedded UI
-        run: cargo build --release -p heddle-server --features embed-ui
+        run: cargo build --release -p heddle-cli --features embed-ui

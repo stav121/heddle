@@ -1,0 +1,63 @@
+# Loads the order export and builds the daily revenue row for the run's date
+# (in Europe/Athens). From examples/sqlite-elt:
+#
+#   cargo run -p heddle-cli -- validate
+#   cargo run -p heddle-cli -- run
+id: daily_orders
+name: Daily orders (SQLite)
+description: Loads the order export and builds daily revenue for the run's date.
+schedule: {daily_at: "02:30"}
+timezone: Europe/Athens
+
+defaults:
+  retries: 2
+  retry_delay: 10s
+  timeout: 5m
+  pool: warehouse
+
+nodes:
+  - id: schema
+    operator: sql.execute
+    conn: warehouse
+    params:
+      transaction: true
+      sql: |
+        create table if not exists raw_orders (
+          order_id integer, order_date text, customer text, total real
+        );
+        create table if not exists daily_revenue (
+          day text primary key, orders integer not null, revenue real not null
+        )
+
+  - id: load_raw
+    operator: sql.load
+    needs: [schema]
+    conn: warehouse
+    params:
+      file: data/orders.csv
+      table: raw_orders
+      mode: truncate
+
+  - id: build_daily
+    operator: sql.execute
+    needs: [load_raw]
+    conn: warehouse
+    params:
+      transaction: true
+      sql: |
+        delete from daily_revenue where day = :day;
+        insert into daily_revenue (day, orders, revenue)
+        select order_date, count(*), coalesce(sum(total), 0)
+        from raw_orders
+        where order_date = :day
+        group by order_date
+      bind: {day: "${ run.date }"}
+
+  - id: check
+    operator: sql.query_value
+    needs: [build_daily]
+    conn: warehouse
+    params:
+      sql: select count(*) from raw_orders where order_date = :day
+      bind: {day: "${ run.date }"}
+      expect_min: 1

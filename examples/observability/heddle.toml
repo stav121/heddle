@@ -1,0 +1,4 @@
+# Server config for the observability example. Run it from this directory.
+
+[database]
+url = "sqlite://heddle.db?mode=rwc"

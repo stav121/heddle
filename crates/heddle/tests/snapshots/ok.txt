@@ -1,0 +1,4 @@
+hello.yaml: ok (workflow hello, 1 node, every 10m)
+nightly/cleanup.toml: ok (workflow cleanup, 3 nodes, daily at 03:00 Europe/Athens)
+
+2 file(s), 2 workflow(s) loaded, 0 error(s), 0 warning(s)

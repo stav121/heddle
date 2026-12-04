@@ -1,0 +1,5 @@
+error: an operator function must return `Result<(), OperatorError>` or `Result<Outcome, OperatorError>`
+  --> tests/ui/fail_bad_return.rs:10:25
+   |
+10 | async fn ret(p: Params) -> u32 {
+   |                         ^

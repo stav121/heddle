@@ -1,14 +1,17 @@
-//! Core of Heddle: the workflow domain model, the coordinator, the scheduler
-//! glue over `tasklet`, and the `Operator` and `Store` extension traits.
+//! Core of Heddle: the internal workflow and node model, the scheduler glue over
+//! `tasklet`, and the `Store` trait with its writer task. Operators come from
+//! `heddle-sdk`; store implementations from `heddle-store`.
 //!
-//! This is a scaffold. It currently only wires in the `tasklet` scheduling
-//! kernel and exposes the crate version. The model and traits land in later
-//! milestones (see `.internal_docs/ARCHITECTURE.md`).
+//! The [`coordinator`] runs workflow DAGs from both front ends on the
+//! kernel; [`node`] is the node type both compile to.
 
-pub mod config;
-pub mod engine;
+pub mod code;
+pub mod coordinator;
+pub mod definitions;
 pub mod model;
-pub mod operator;
+pub mod node;
+pub mod server_config;
+pub mod store;
 
 /// The `tasklet` scheduling kernel Heddle is built on, re-exported so the rest
 /// of the workspace depends on a single pinned version.

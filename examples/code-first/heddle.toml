@@ -1,0 +1,13 @@
+# Server config for the code-first example. Run it from this directory.
+
+[database]
+url = "sqlite://heddle.db?mode=rwc"
+
+[pools]
+warehouse = 1
+
+# The sql.load node in the workflow uses this connection; the Rust steps use
+# the pool registered with serve().resource(..), on the same file.
+[connections.warehouse]
+kind = "sqlite"
+path = "warehouse.db"
